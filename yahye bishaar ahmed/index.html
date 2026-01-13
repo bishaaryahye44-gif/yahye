@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yahye - JS Expert</title>
+    <style>
+        /* --- Midabada iyo Variable-ka --- */
+        :root {
+            --primary: #ff007a;
+            --secondary: #7000ff;
+            --accent: #00f2ff;
+            --bg-dark: #0a0b1e;
+            --card-bg: #161b33;
+            --text-main: #ffffff;
+            --text-muted: #a0aec0;
+            --success: #00ff88;
+            --gradient: linear-gradient(135deg, #ff007a 0%, #7000ff 100%);
+        }
+
+        /* --- Qaabka Guud --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(112, 0, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 122, 0.1) 0%, transparent 20%);
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        #sidebar {
+            position: fixed;
+            left: -280px;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: var(--card-bg);
+            transition: 0.3s;
+            z-index: 1000;
+            padding: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        #sidebar div {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #sidebar div:hover {
+            color: var(--primary);
+            padding-left: 25px;
+        }
+
+        .menu-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* --- Header --- */
+        header {
+            background: var(--gradient);
+            padding: 4rem 1rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 0, 122, 0.3);
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
+        }
+
+        header h1 { font-size: 3rem; font-weight: 800; }
+
+        /* --- Navbar --- */
+        #navbar {
+            background: rgba(22, 27, 51, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        #navbar button {
+            background: transparent;
+            border: 2px solid transparent;
+            color: white;
+            padding: 8px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: 0.4s;
+        }
+
+        #navbar button:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* --- Content & Cards --- */
+        #view { padding: 40px 10%; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .profile-img {
+            width: 100%;
+            border-radius: 20px;
+            border: 3px solid var(--primary);
+        }
+
+        /* --- Forms & Inputs --- */
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #050505;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 8px;
+        }
+
+        /* --- Code & Output --- */
+        pre { background: #050505; padding: 20px; border-radius: 12px; border-left: 5px solid var(--accent); overflow-x: auto;}
+        code { color: var(--accent); }
+        
+        .run-btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .output {
+            background: #000;
+            color: var(--success);
+            border: 1px solid var(--success);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 40px;
+            white-space: pre-wrap;
+        }
+
+        footer { text-align: center; padding: 50px; background: #050505; border-top: 2px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div id="sidebar"></div>
+
+    <header>
+        <h1>JS project</h1>
+        <p>js cheptrs</p>
+    </header>
+
+    <nav id="navbar"></nav>
+
+    <div id="view"></div>
+
+    <footer>
+        <p>© 2026 <b>yahye bishaar</b> All Rights Reserved.</p>
+      
+    </footer>
+
+    <script>
+        (() => {
+            const el = (t) => document.createElement(t);
+            const $ = (id) => document.getElementById(id);
+            const view = $("view");
+
+            const chapters = {
+                1: [
+                    { t: "Object Literal", c: `let student = { name: "Ali", age: 26, major: "Computer Science" };\nconsole.log(student);` },
+                    { t: "Dot Notation", c: `let student = { name: "Ali", age: 20 };\nconsole.log("Name:", student.name);\nconsole.log("Age:", student.age);` },
+                    { t: "Object Method", c: `let student = {\n  name: "yasiin",\n  greet: function() {\n    console.log("Hello, my name is " + this.name);\n  }\n};\nstudent.greet();` }
+                ],
+                2: [
+                    { t: "Arrow Function", c: `const greet = (name) => "Hello " + name;\nconsole.log(greet("yasiin"));` },
+                    { t: "IIFE", c: `(function() {\n  console.log("I run immediately!");\n})();` }
+                ],
+                3: [
+                    { t: "DOM Styling", c: `console.log("Example: document.body.style.backgroundColor = 'blue'");` }
+                ]
+            };
+
+            const pages = ["HOME", "COURSES", "ABOUT", "CONTACT"];
+            pages.forEach(p => {
+                const btn = el("button");
+                btn.textContent = p;
+                btn.onclick = () => go(p);
+                $("navbar").append(btn);
+
+                const sBtn = el("div");
+                sBtn.textContent = p;
+                sBtn.onclick = () => { go(p); toggleSidebar(); };
+                $("sidebar").append(sBtn);
+            });
+
+            window.toggleSidebar = () => {
+                const sb = $("sidebar");
+                sb.style.left = sb.style.left === "0px" ? "-280px" : "0px";
+            };
+
+            function go(p) {
+                view.innerHTML = "";
+                if(p === "HOME") home();
+                else if(p === "COURSES") courses();
+                else if(p === "ABOUT") about();
+                else if(p === "CONTACT") contact();
+            }
+
+            function home() {
+                view.innerHTML = `
+                    <div class="card" style="text-align:center">
+                        <h2 style="font-size:2.5rem">Welcome Back!</h2>
+                        <p style="color:var(--text-muted); font-size:1.2rem; margin: 20px 0;">Learning JavaScript is now more interactive and stylish.</p>
+                        <button class="run-btn" onclick="go('COURSES')">Explore Courses →</button>
+                    </div>
+                `;
+            }
+
+            function courses() {
+                view.innerHTML = "<h2>Available Modules</h2><br>";
+                const titles = { 1: "CHEP 7 Object Oriented JS", 2: "CHEP 8 Advanced Functions", 3: "CHEP 9 DOM Mastery" };
+                [1,2,3].forEach(ch => {
+                    const b = el("button");
+                    b.textContent = titles[ch];
+                    b.className = "run-btn";
+                    b.style.marginRight = "10px";
+                    b.onclick = () => renderChapter(ch);
+                    view.append(b);
+                });
+            }
+
+            function renderChapter(ch) {
+                view.innerHTML = `<h2>Chapter ${ch}</h2><br>`;
+                chapters[ch].forEach(item => {
+                    const card = el("div");
+                    card.className = "card";
+                    card.innerHTML = `<h3>${item.t}</h3><pre><code>${item.c}</code></pre>`;
+                    
+                    const output = el("div");
+                    output.className = "output";
+                    output.textContent = "Output will appear here...";
+
+                    const btn = el("button");
+                    btn.className = "run-btn";
+                    btn.innerHTML = "▶ Run Example";
+                    btn.onclick = () => {
+                        output.textContent = "";
+                        try {
+                            const logger = { log: (...a) => {
+                                output.textContent += a.map(x => typeof x === 'object' ? JSON.stringify(x, null, 2) : x).join(" ") + "\n";
+                            }};
+                            new Function("console", item.c)(logger);
+                        } catch(e) { output.textContent = "Error: " + e; }
+                    };
+
+                    card.append(btn, output);
+                    view.append(card);
+                });
+            }
+
+            function about() {
+                view.innerHTML = `
+                    <div class="card about-grid">
+                        <img src="yahye.jpeg" class="profile-img" onerror="this.src='https://via.placeholder.com/250'">
+                        <div>
+                            <h2> yahye bishaar ahmed</h2>
+                            <p style="margin:10px 0;"><b>ID:</b> CS1501006 | <b>University:</b> Jazeera (B15A)</p>
+                            <p>I am a passionate developer skilled in A+, C++, and PYTHON. This platform is my playground for modern web experiments.</p>
+                            <p style="margin-top:10px; color:var(--accent)"> yahyebi63@gmail.com</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function contact() {
+                view.innerHTML = `
+                    <div class="card" style="max-width:600px; margin:auto">
+                        <h2>Get In Touch</h2>
+                        <form id="cf">
+                            <input id="n" type="text" placeholder="Full Name" required>
+                            <input id="e" type="email" placeholder="Email Address" required>
+                            <textarea id="m" rows="5" placeholder="Your Message" required></textarea>
+                            <button type="submit" class="run-btn" style="width:100%">Send Message</button>
+                        </form>
+                    </div>
+                `;
+                setTimeout(() => {
+                    if($("cf")) {
+                        $("cf").onsubmit = (e) => { 
+                            e.preventDefault(); 
+                            alert("Thanks yahye! Message sent successfully."); 
+                        };
+                    }
+                }, 100);
+            }
+
+            home();
+        })();
+    </script>
+</body>
+</html>
